@@ -2,6 +2,9 @@
 pragma solidity ^0.8.28;
 
 import {SelfVerificationRootUpgradeable} from "@selfxyz/abstract/SelfVerificationRootUpgradeable.sol";
+import {IIdentityVerificationHubV2} from "@selfxyz/interfaces/IIdentityVerificationHubV2.sol";
+import {SelfUtils} from "@selfxyz/libraries/SelfUtils.sol";
+import {SelfStructs} from "@selfxyz/libraries/SelfStructs.sol";
 import {ISelfVerificationRoot} from "@selfxyz/interfaces/ISelfVerificationRoot.sol";
 import {Initializable} from "@openzeppelin-upgradeable/proxy/utils/Initializable.sol";
 import {AccessControlUpgradeable} from "@openzeppelin-upgradeable/access/AccessControlUpgradeable.sol";
@@ -40,6 +43,7 @@ contract SelfDailyReward is
     }
 
     struct SelfDailyRewardStorage {
+        bytes32 verificationConfigId;
         DRIPv1 _rewardToken;
         uint256 _baseRewardAmount;
         uint256 _refresh;
@@ -75,6 +79,7 @@ contract SelfDailyReward is
     }
 
     function initialize(
+        SelfUtils.UnformattedVerificationConfigV2 memory _verificationConfig,
         address _governance,
         address _rewardToken,
         uint256 _baseRewardAmount,
@@ -99,6 +104,10 @@ contract SelfDailyReward is
         $._refresh = _refresh;
         $._streakMultiplier = _streakMultiplier;
         $._streakMultiplierCap = _streakMultiplierCap;
+
+        SelfStructs.VerificationConfigV2 memory config = SelfUtils.formatVerificationConfigV2(_verificationConfig);
+        $.verificationConfigId = IIdentityVerificationHubV2(_identityVerificationHub)
+            .setVerificationConfigV2(config);
     }
 
     /****************************/
@@ -297,6 +306,16 @@ contract SelfDailyReward is
         }
 
         emit UserVerified(_msgSender());
+    }
+
+    function getConfigId(
+        bytes32,
+        bytes32,
+        bytes memory
+    ) public view override returns(bytes32) {
+        SelfDailyRewardStorage storage $ = _getSelfDailyRewardStorage();
+
+        return $.verificationConfigId;
     }
 
     /****************************/

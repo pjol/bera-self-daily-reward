@@ -1,7 +1,7 @@
 'use client';
 
 import { PrivyProvider } from '@privy-io/react-auth';
-import { berachainBepolia } from 'viem/chains'
+import { CHAIN } from '@/chain.config';
 
 export default function Providers({children}: {children: React.ReactNode}) {
   return (
@@ -10,8 +10,8 @@ export default function Providers({children}: {children: React.ReactNode}) {
       appId={process.env.NEXT_PUBLIC_APP_ID || ""}
       config={{
         // Create embedded wallets for users who don't have a wallet
-        defaultChain: berachainBepolia,
-        supportedChains: [berachainBepolia],
+        defaultChain: CHAIN,
+        supportedChains: [CHAIN],
         embeddedWallets: {
           ethereum: {
             createOnLogin: 'off'
